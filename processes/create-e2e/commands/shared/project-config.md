@@ -76,7 +76,7 @@ Never clone, check out, commit to, push to, comment on, or open a pull request i
 
 ### Test layout
 
-Spec directory, page objects, fixture, and screenshot directory.
+Spec directory, page objects, fixture, and screenshot directory. The screenshot directory answers `png_dir`: one fixed folder where every run writes its PNG evidence. A path with a placeholder such as `<feature>` is not an answer for `png_dir`: ask once for a fixed folder.
 
 ### Rules
 

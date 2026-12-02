@@ -39,7 +39,7 @@ Use an example when your project has several moving parts (a ticket id and a cas
 
 1. Open the example closest to your stack and copy it into `.e2e-qa-pilot/project.md`.
 2. Change the names: tracker, branch format, MCP server names, environment, repositories. Delete the sections you do not use.
-3. Run setup again with `Set up e2e-qa-pilot for this project.` It keeps the sections you filled in, asks only about what is still open, and checks that each MCP server the file names is configured, that `gh` can read each context repository, and that the branch pattern makes a valid git branch name.
+3. Run setup again with `Set up e2e-qa-pilot for this project.` It keeps the sections you filled in, asks only about what is still open, and checks that each MCP server the file names is configured (a server the team uses but you have not connected is reported, not dropped), that `gh` can read each context repository, and that the branch pattern makes a valid git branch name.
 
 | Your stack | Example |
 |------------|---------|
@@ -60,7 +60,7 @@ Every section is optional. A heading with nothing under it is unset. A block quo
 | `## Design` | `Figma: on` or `Figma: off`, and how to read a frame | Figma, or off |
 | `## Feature flags` | The MCP server and the environment to check. Read only | GrowthBook, LaunchDarkly, Unleash, Statsig |
 | `## Context repos` | Other repositories to read through `gh`. Read only | your frontend |
-| `## Test layout` | Spec directory, page objects, fixture, screenshot directory | `tests/e2e` |
+| `## Test layout` | Spec directory, page objects, fixture, and the one fixed folder where runs write PNG evidence (not your reference screenshots) | `tests/e2e`, `docs/e2e-evidence` |
 | `## Rules` | Extra rules in plain sentences | |
 
 A `project.md` value answers the matching settings key, so the assistant does not ask for it: `## Case tool` answers `case_tool`, `fetch_case`, `update_case`. `## Design` answers `figma` and `read_figma`. `## Test layout` answers `png_dir`. `## Branch & commit` answers `branch_pattern`. No line in this file can weaken the ready checks, the word rule, the screenshot gate, the labels, or `pr_mode`.
