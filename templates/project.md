@@ -71,7 +71,7 @@ Read routes, test ids, labels, and flag keys.
 
 ## Test layout
 
-> Use this if the assistant cannot find your tests on its own.
+> Use this if the assistant cannot find your tests on its own. `Screenshots:` is the one fixed folder where every run writes its PNG evidence, with no placeholder. Keep it apart from reference screenshots your team curates.
 
 ```text
 Specs: `tests/e2e`

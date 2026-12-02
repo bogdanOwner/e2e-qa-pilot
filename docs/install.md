@@ -68,9 +68,9 @@ The skill ends with a short result: what is set up, what to commit and where, an
    This runs the [setup-project skill](https://github.com/bogdanOwner/e2e-qa-pilot/blob/main/processes/create-e2e/commands/setup-project/SKILL.md), which `init` copied into your project. It works the same in Cursor and Claude Code:
 
    1. **Looks.** It reads your git remotes and branch names, your Playwright config, your `package.json` scripts, and only the *names* of your MCP servers, never their tokens.
-   2. **Asks.** It asks at most 3 questions about what it could not find, each with a recommended answer.
+   2. **Asks.** It asks at most 3 questions about what it could not find, each with a recommended answer. When your repository uses a tool (for example Figma links) that is not connected in your editor, it asks whether the team uses it, instead of leaving it out.
    3. **Writes.** It shows you `.e2e-qa-pilot/project.md` and waits for your yes. It writes nothing outside `.e2e-qa-pilot/`, never writes a secret, and never commits.
-   4. **Checks.** It confirms that each MCP server it names is configured, that `gh` can read each context repository, and that the branch pattern gives a valid branch name.
+   4. **Checks.** It confirms that each MCP server it names is configured, or tells you which one the team uses that you still need to connect, that `gh` can read each context repository, and that the branch pattern gives a valid branch name.
    5. **Ends.** It tells you what to commit and gives you a first case to paste.
 
    See [Project file](project.md) for what each section means.

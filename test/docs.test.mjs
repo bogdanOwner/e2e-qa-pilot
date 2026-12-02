@@ -479,8 +479,15 @@ test('docs: the setup prompt runs init, and the setup skill holds the setup rule
   const skillDir = path.join(kitRoot, 'processes', 'create-e2e', 'commands', 'setup-project');
   const skill = fs.readFileSync(path.join(skillDir, 'SKILL.md'), 'utf8').replace(/\s+/g, ' ');
   assert.match(skill, /Never write a password, a token, or a key, including a test-user password/);
-  assert.match(skill, /Fill `## Feature flags` only when a flag MCP server is connected/);
+  assert.match(skill, /Fill `## Feature flags` only when a flag MCP server is connected, or the person said in step 2 that the team uses one/);
   assert.match(skill, /found in code only/);
+  assert.match(skill, /`project.md` is committed and describes the team, while MCP connections belong to each person/);
+  assert.match(skill, /is not connected here is not a failure/);
+  assert.match(skill, /no existing spec covers yet/);
+  assert.match(skill, /not a status code/);
+  assert.match(skill, /one fixed path with no placeholder/);
+  const design = fs.readFileSync(path.join(kitRoot, 'processes', 'create-e2e', 'commands', 'add-from-design', 'SKILL.md'), 'utf8').replace(/\s+/g, ' ');
+  assert.match(design, /Do not use the running-app fallback in Phase A for a missing tool/);
   assert.match(skill, /no "or" and no "if"/);
   assert.match(skill, /not on a feature branch/);
   assert.match(skill, /at most 3, each with the value you recommend/);
