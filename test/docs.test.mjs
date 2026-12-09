@@ -492,9 +492,31 @@ test('docs: the setup prompt runs init, and the setup skill holds the setup rule
   assert.match(skill, /not on a feature branch/);
   assert.match(skill, /at most 3, each with the value you recommend/);
   assert.match(skill, /Restart the editor and open a new chat, so the e2e-qa-pilot tools load/);
+  assert.match(skill, /Do not write a pasted case in its place/);
+  assert.match(skill, /end the line with `Ticket: <TICKET-ID>`/);
+  assert.match(skill, /Never fill in a ticket id or a case id you were not given/);
+  assert.match(skill, /Quote exact text only when you saw it in an existing spec, a page object, or the running app/);
+  assert.match(skill, /do not ask for a ticket id for it/);
+  assert.match(skill, /Without a yes, do not commit/);
+  assert.match(skill, /write nothing after the last one/);
   for (const name of fs.readdirSync(path.join(skillDir, 'examples')).filter((file) => file.endsWith('.md'))) {
     assert.ok(skill.includes(`(examples/${name})`), `setup-project/SKILL.md does not link ${name}`);
   }
+});
+
+test('docs: the line to send after setup is the same in the README, the install guide, and the setup skill', () => {
+  // Reads Markdown. It does not prove an assistant sends this line.
+  const line = 'Review case <CASE-ID> with e2e-qa-pilot and implement it if it is ready.';
+  const readme = readRoot('README.md');
+  const install = readRoot(path.join('docs', 'install.md'));
+  const skill = fs.readFileSync(
+    path.join(kitRoot, 'processes', 'create-e2e', 'commands', 'setup-project', 'SKILL.md'),
+    'utf8',
+  );
+  assert.ok(readme.includes(`${line} Ticket: <TICKET-ID>`), 'README.md does not show the line to send after setup');
+  assert.ok(install.includes(`${line} Ticket: <TICKET-ID>`), 'docs/install.md does not show the line with a ticket');
+  assert.ok(skill.includes(line), 'setup-project/SKILL.md does not give the line to send');
+  for (const text of [readme, install]) assert.doesNotMatch(text, /never commits/);
 });
 
 test('docs: the example project files are valid, neutral to each other, and hold no secret', () => {

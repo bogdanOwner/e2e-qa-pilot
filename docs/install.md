@@ -43,9 +43,9 @@ The agent runs both steps in the same chat, so you do not restart the editor in 
 | Step | What runs | What it does | Read it |
 |------|-----------|--------------|---------|
 | 1 | `npx e2e-qa-pilot@latest init` | Checks Node, git, Playwright, and `gh`. Writes only the files in [What `init` writes](#what-init-writes). Never overwrites a file you have and makes no network call. In your MCP config it adds one `e2e-qa-pilot` entry and keeps every other entry as it is | [src/init.mjs](https://github.com/bogdanOwner/e2e-qa-pilot/blob/main/src/init.mjs) |
-| 2 | The **setup-project** skill, which `init` copies into your project | Reads your repository and the names of your MCP servers, asks only what it cannot find, and shows you `project.md` before it writes it. Never writes a secret and never commits | [setup-project/SKILL.md](https://github.com/bogdanOwner/e2e-qa-pilot/blob/main/processes/create-e2e/commands/setup-project/SKILL.md) |
+| 2 | The **setup-project** skill, which `init` copies into your project | Reads your repository and the names of your MCP servers, asks only what it cannot find, and shows you `project.md` before it writes it. Never writes a secret. Commits the setup files only if you say yes | [setup-project/SKILL.md](https://github.com/bogdanOwner/e2e-qa-pilot/blob/main/processes/create-e2e/commands/setup-project/SKILL.md) |
 
-The skill ends with a short result: what is set up, what to commit and where, and a first case to try. It works the same in Cursor and Claude Code, and `npx e2e-qa-pilot upgrade` keeps it current. See [Scope and trust](scope-and-trust.md) for what the package does and does not do.
+The skill ends with a short result: what is set up, which tools you still need to connect, numbered next steps, and the first line to send. That line follows your `project.md`: a case id when your team uses a case tool, and a ticket when your project requires one. Its last question offers to commit the setup files on `chore/e2e-qa-pilot-setup`. It works the same in Cursor and Claude Code, and `npx e2e-qa-pilot upgrade` keeps it current. See [Scope and trust](scope-and-trust.md) for what the package does and does not do.
 
 ### Option 2: Set it up step by step
 
@@ -69,17 +69,28 @@ The skill ends with a short result: what is set up, what to commit and where, an
 
    1. **Looks.** It reads your git remotes and branch names, your Playwright config, your `package.json` scripts, and only the *names* of your MCP servers, never their tokens.
    2. **Asks.** It asks at most 3 questions about what it could not find, each with a recommended answer. When your repository uses a tool (for example Figma links) that is not connected in your editor, it asks whether the team uses it, instead of leaving it out.
-   3. **Writes.** It shows you `.e2e-qa-pilot/project.md` and waits for your yes. It writes nothing outside `.e2e-qa-pilot/`, never writes a secret, and never commits.
+   3. **Writes.** It shows you `.e2e-qa-pilot/project.md` and waits for your yes. It writes nothing outside `.e2e-qa-pilot/` and never writes a secret.
    4. **Checks.** It confirms that each MCP server it names is configured, or tells you which one the team uses that you still need to connect, that `gh` can read each context repository, and that the branch pattern gives a valid branch name.
-   5. **Ends.** It tells you what to commit and gives you a first case to paste.
+   5. **Ends.** It lists the tools you still need to connect, gives numbered next steps and the first line to send, and offers to commit the setup files. It commits only after your yes.
 
    See [Project file](project.md) for what each section means.
 
-4. **Commit the setup files.** Each run creates a branch for its test and does not start while the setup files are uncommitted. Commit them on their own branch, not on a feature branch. Do not commit `.cursor/mcp.json` or `.mcp.json` if they hold a credential or are gitignored. See [What `init` writes](#what-init-writes).
+4. **Commit the setup files.** Each run creates a branch for its test and does not start while the setup files are uncommitted. Commit them on their own branch, such as `chore/e2e-qa-pilot-setup`, not on a feature branch. Do not commit `.cursor/mcp.json` or `.mcp.json` if they hold a credential or are gitignored. See [What `init` writes](#what-init-writes).
 
-5. **Run your first test case.** Paste the case from step 3, or your own, as in [Send a case](#send-a-case). A pasted case needs no case tool.
+5. **Run your first test case.** Send the line from step 3, or your own, as in [Send a case](#send-a-case).
 
 ## Send a case
+
+Which line you send depends on your `project.md`. The setup skill ends with the right one for your project.
+
+| Your project | Send |
+|---|---|
+| Case tool connected, ticket required | `Review case <CASE-ID> with e2e-qa-pilot and implement it if it is ready. Ticket: <TICKET-ID>` |
+| Case tool connected, no ticket | `Review case <CASE-ID> with e2e-qa-pilot and implement it if it is ready.` |
+| No case tool | The steps, pasted as below. Add `Ticket: <TICKET-ID>` when a ticket is required |
+
+- `<CASE-ID>` is the id in your case tool, for example `QA-123` in Qase.
+- `<TICKET-ID>` is the ticket for this work, in the format your `## Ticket` section gives, for example `PROJ-123`. It names the branch and the commit. Without it, a project that requires a ticket asks once.
 
 **A pasted case** needs no case tool. Include a `Title:` line and an expected result for each step:
 
@@ -99,7 +110,7 @@ Preconditions: the guest is on the Cabana page.
 **A case id** needs a connected case tool (for example Qase) and a `## Case tool` section in `project.md`. The setup step can fill that section in:
 
 ```text
-Review case QA-123, then implement it with e2e-qa-pilot.
+Review case QA-123 with e2e-qa-pilot and implement it if it is ready. Ticket: PROJ-123
 ```
 
 The first run asks once for any setting it still needs, such as `test_command` and `png_dir`. See [Settings](settings.md). If the case is ready, the assistant implements it in the same turn and opens a pull request. Details are in [mcp.md](../mcp.md#review_case).

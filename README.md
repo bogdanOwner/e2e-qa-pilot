@@ -93,7 +93,18 @@ Set up e2e-qa-pilot in this project:
 
 - The agent asks only what it cannot find in your repository.
 - It generates a config file, `.e2e-qa-pilot/project.md`, and shows it to you for review before saving it.
-- It never commits and never writes a secret.
+- It never writes a secret, and it commits the setup files only if you say yes.
+- It ends with numbered next steps and the first line to send, written for your project.
+
+**After setup**, send one line for each test case:
+
+```text
+Review case <CASE-ID> with e2e-qa-pilot and implement it if it is ready. Ticket: <TICKET-ID>
+```
+
+- `<CASE-ID>` is a case in your case tool, such as Qase or Xray. That tool must be connected in your editor.
+- `Ticket: <TICKET-ID>` is needed only when your `project.md` requires a ticket. It goes into the branch name and the commit. Leave it out otherwise.
+- No case tool? Paste the steps instead, as in [Send a case](docs/install.md#send-a-case).
 
 👉 **[Install guide](docs/install.md#quick-start)**: step-by-step setup and configuration
 
