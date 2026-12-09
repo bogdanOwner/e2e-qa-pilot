@@ -142,6 +142,7 @@ The assistant may run the next command by calling its MCP tool or by reading the
 - Spec: [processes/create-e2e/commands/setup-project/SKILL.md](processes/create-e2e/commands/setup-project/SKILL.md)
 - Input: none. Any argument returns a tool error
 - Result: a filled `.e2e-qa-pilot/project.md` that you approved, or a list of open questions
+- Ends with numbered next steps and a first line to send that follows `project.md`: a case id when a case tool is set, and pasted steps otherwise. It offers to commit the setup files on `chore/e2e-qa-pilot-setup` and commits only after a yes
 - The assistant inspects the repository and the connected tools first, asks one batch of questions for what it cannot detect, and never writes a token
 
 ## What stays in the assistant

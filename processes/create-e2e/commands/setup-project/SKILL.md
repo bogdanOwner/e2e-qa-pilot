@@ -10,7 +10,7 @@ description: >-
 
 # Set up the project file
 
-Input: none. Output: a filled `.e2e-qa-pilot/project.md` that the person approved, and a short result with what to commit and a first case to try. This skill writes no spec, opens no pull request, and writes nothing outside `.e2e-qa-pilot/`.
+Input: none. Output: a filled `.e2e-qa-pilot/project.md` that the person approved, and a short result that ends with numbered next steps and a first case to send. This skill writes no spec, opens no pull request, and writes nothing outside `.e2e-qa-pilot/`. It commits only the setup files, and only after the person says yes in step 5.
 
 How the file is read, section by section: [project-config.md](../shared/project-config.md). Read it first.
 
@@ -60,7 +60,7 @@ Never write a password, a token, or a key, including a test-user password. Name 
 
 Common keys that belong in `settings.md` (`test_command`, `pr_mode`, labels) stay there. If you detected a `test_command` and the settings file has none, offer it and write it only after approval.
 
-Then show the finished file to the person and ask for a yes. Do not commit it.
+Then show the finished file to the person and ask for a yes. Do not commit it here. Step 5 offers the commit.
 
 ## 4. Check
 
@@ -73,17 +73,43 @@ Before you finish, confirm each of these and say which you could not check:
 
 ## 5. Finish
 
-End with a short result, not a report:
+End with a short result, not a report. Someone who installs e2e-qa-pilot for the first time must know exactly what to do next without opening another file. Write these four parts in this order, and write nothing after the last one.
 
-- What is set, with ⭐ next to each recommended choice you made.
-- Tools the team uses that are not connected for this person, and that each person connects them in their own editor.
+**1. Set up.** One line for each thing you set, with ⭐ next to each recommended choice you made. When existing branch names write the case id in capitals, add one line saying that new branches write it in lowercase.
+
+**2. Not connected for you.** Leave this part out when nothing is missing. Otherwise:
+
+- Each tool the team uses that is not connected in this editor: the server name `project.md` uses, where to add it, and what does not work until then. Where to add it: the person's own configuration (`~/.claude.json` for Claude Code, `~/.cursor/mcp.json` for Cursor), because the entry usually holds a token. A committed `.mcp.json` only for an entry with no credential.
 - Tools found in code only, and what connecting each one as an MCP server would add.
-- What to do next, in order:
-  1. Review `.e2e-qa-pilot/` and the editor files `init` wrote.
-  2. Commit them on their own branch from the start branch, not on a feature branch. A run that creates a branch does not start while they are uncommitted. Do not commit `.cursor/mcp.json` or `.mcp.json` if it holds a credential or is gitignored.
-  3. Restart the editor and open a new chat, so the e2e-qa-pilot tools load. Cursor: reload the window. Claude Code: quit and start it again in this folder.
-  4. Send the first case below.
-- A first case to paste, written from a real page or flow in this project that no existing spec covers yet. Check its title against the spec titles with the duplicate rule in [workflow.md](../shared/workflow.md#duplicates), because a duplicate ends the first run with no spec and no pull request. Each `Expected:` result is something a person sees on the page (a heading, a button, a message), not a status code, a request, or another network detail. Use 3 to 4 numbered steps with one action and one `Expected:` result each, and no "or" and no "if". Prefer a flow that needs no new account or special test data. Start it with `Review this case with e2e-qa-pilot and implement it if it is ready:` and a `Title:` line.
+- Anything you assumed and could not check, such as an environment name in a flag tool.
+
+**3. Next steps.** One numbered list. Each step is one action with the exact command or text to use. In this order:
+
+1. Connect each tool from part 2 that the first case needs. Leave this step out when none is missing.
+2. Review the files, listed by path: `.e2e-qa-pilot/` and each editor file `init` wrote.
+3. Commit them on their own branch from the start branch, not on a feature branch. Name it `chore/e2e-qa-pilot-setup`. Setup is not the work of a ticket, so do not ask for a ticket id for it. A run that creates a branch does not start while these files are uncommitted. Do not commit `.cursor/mcp.json` or `.mcp.json` if it holds a credential or is gitignored.
+4. Restart the editor and open a new chat, so the e2e-qa-pilot tools load. Cursor: reload the window. Claude Code: quit and start it again in this folder.
+5. Send the first case below.
+
+**4. First case.** The text to send, in a code block, then one closing question: `Commit these files on chore/e2e-qa-pilot-setup?` After a yes, create that branch from the start branch, commit only the files listed in step 2 with the subject `chore: set up e2e-qa-pilot`, and do not push. Without a yes, do not commit.
+
+### Choose the first case
+
+The first case shows how this team will work every day. Pick its form from `## Case tool`:
+
+- **A case tool is set and connected here.** Send a real case id: `Review case <id> with e2e-qa-pilot and implement it if it is ready.` Pick a case that no existing spec covers yet (compare spec titles and any case ids in them), fetch it to confirm it exists, and check that each step has an expected result. If you cannot list cases, write `<CASE-ID>` and say in one line where the person finds an id.
+- **A case tool is set but not connected here.** Step 1 of the next steps connects it. Send `Review case <CASE-ID> with e2e-qa-pilot and implement it if it is ready.` and say in one line where the person finds an id. Do not write a pasted case in its place.
+- **No case tool.** Write a pasted case, with the rules below.
+
+Keep the line short. Never fill in a case id you were not given. A placeholder is in angle brackets and is explained in one line under the code block.
+
+A pasted case:
+
+- Written from a real page or flow in this project that no existing spec covers yet. Check its title against the spec titles with the duplicate rule in [workflow.md](../shared/workflow.md#duplicates), because a duplicate ends the first run with no spec and no pull request.
+- Each `Expected:` result is something a person sees on the page (a heading, a button, a message), not a status code, a request, or another network detail.
+- Quote exact text only when you saw it in an existing spec, a page object, or the running app. Text from docs or a design is not checked: describe the element instead, for example `An error message is shown under the form.` A wrong quote fails the first run for a reason that has nothing to do with the tool.
+- 3 to 4 numbered steps with one action and one `Expected:` result each, and no "or" and no "if". Prefer a flow that needs no new account or special test data.
+- Start it with `Review this case with e2e-qa-pilot and implement it if it is ready:` and a `Title:` line.
 
 ## Tool contract
 
@@ -92,4 +118,4 @@ End with a short result, not a report:
 - Inputs: none, plus `.e2e-qa-pilot/project.md` and `.e2e-qa-pilot/settings.md`
 - Result: a filled project file the person approved, or a list of open questions
 - The agent asks once, does not guess, and never writes a secret
-- The result lists tools found in code only, says what to commit and where, and ends with a first case to paste
+- The result lists tools found in code only, ends with numbered next steps and a first case that follows `project.md`, and commits the setup files only after a yes
