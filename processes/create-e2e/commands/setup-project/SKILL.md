@@ -101,7 +101,7 @@ The first case shows how this team will work every day. Pick its form from `## C
 - **A case tool is set but not connected here.** Step 1 of the next steps connects it. Send `Review case <CASE-ID> with e2e-qa-pilot and implement it if it is ready.` and say in one line where the person finds an id. Do not write a pasted case in its place.
 - **No case tool.** Write a pasted case, with the rules below.
 
-When `## Ticket` says an id is required, end the line with `Ticket: <TICKET-ID>` and say in one line what replaces it, with the format from `project.md` (for example `DEV-1490`). Without the ticket, the first run stops to ask for one. Never fill in a ticket id or a case id you were not given. Each placeholder is in angle brackets and is explained in the line under the code block.
+Keep the line short. Do not add a ticket to it, even when `## Ticket` says an id is required: the run asks for the ticket once. Never fill in a case id you were not given. A placeholder is in angle brackets and is explained in one line under the code block.
 
 A pasted case:
 

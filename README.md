@@ -99,11 +99,11 @@ Set up e2e-qa-pilot in this project:
 **After setup**, send one line for each test case:
 
 ```text
-Review case <CASE-ID> with e2e-qa-pilot and implement it if it is ready. Ticket: <TICKET-ID>
+Review case <CASE-ID> with e2e-qa-pilot and implement it if it is ready.
 ```
 
 - `<CASE-ID>` is a case in your case tool, such as Qase or Xray. That tool must be connected in your editor.
-- `Ticket: <TICKET-ID>` is needed only when your `project.md` requires a ticket. It goes into the branch name and the commit. Leave it out otherwise.
+- If your project requires a ticket for the branch name, the run asks you for it once.
 - No case tool? Paste the steps instead, as in [Send a case](docs/install.md#send-a-case).
 
 👉 **[Install guide](docs/install.md#quick-start)**: step-by-step setup and configuration

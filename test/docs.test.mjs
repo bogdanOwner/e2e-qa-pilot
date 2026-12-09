@@ -493,8 +493,8 @@ test('docs: the setup prompt runs init, and the setup skill holds the setup rule
   assert.match(skill, /at most 3, each with the value you recommend/);
   assert.match(skill, /Restart the editor and open a new chat, so the e2e-qa-pilot tools load/);
   assert.match(skill, /Do not write a pasted case in its place/);
-  assert.match(skill, /end the line with `Ticket: <TICKET-ID>`/);
-  assert.match(skill, /Never fill in a ticket id or a case id you were not given/);
+  assert.match(skill, /Do not add a ticket to it/);
+  assert.match(skill, /Never fill in a case id you were not given/);
   assert.match(skill, /Quote exact text only when you saw it in an existing spec, a page object, or the running app/);
   assert.match(skill, /do not ask for a ticket id for it/);
   assert.match(skill, /Without a yes, do not commit/);
@@ -513,8 +513,9 @@ test('docs: the line to send after setup is the same in the README, the install 
     path.join(kitRoot, 'processes', 'create-e2e', 'commands', 'setup-project', 'SKILL.md'),
     'utf8',
   );
-  assert.ok(readme.includes(`${line} Ticket: <TICKET-ID>`), 'README.md does not show the line to send after setup');
-  assert.ok(install.includes(`${line} Ticket: <TICKET-ID>`), 'docs/install.md does not show the line with a ticket');
+  assert.ok(readme.includes(line), 'README.md does not show the line to send after setup');
+  assert.ok(install.includes(line), 'docs/install.md does not show the line to send');
+  for (const text of [readme, install, skill]) assert.doesNotMatch(text, /Ticket: <TICKET-ID>/);
   assert.ok(skill.includes(line), 'setup-project/SKILL.md does not give the line to send');
   for (const text of [readme, install]) assert.doesNotMatch(text, /never commits/);
 });

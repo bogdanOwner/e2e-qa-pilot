@@ -85,12 +85,11 @@ Which line you send depends on your `project.md`. The setup skill ends with the 
 
 | Your project | Send |
 |---|---|
-| Case tool connected, ticket required | `Review case <CASE-ID> with e2e-qa-pilot and implement it if it is ready. Ticket: <TICKET-ID>` |
-| Case tool connected, no ticket | `Review case <CASE-ID> with e2e-qa-pilot and implement it if it is ready.` |
-| No case tool | The steps, pasted as below. Add `Ticket: <TICKET-ID>` when a ticket is required |
+| Case tool connected | `Review case <CASE-ID> with e2e-qa-pilot and implement it if it is ready.` |
+| No case tool | The steps, pasted as below |
 
 - `<CASE-ID>` is the id in your case tool, for example `QA-123` in Qase.
-- `<TICKET-ID>` is the ticket for this work, in the format your `## Ticket` section gives, for example `PROJ-123`. It names the branch and the commit. Without it, a project that requires a ticket asks once.
+- If your `project.md` requires a ticket for the branch name, the run asks you for it once.
 
 **A pasted case** needs no case tool. Include a `Title:` line and an expected result for each step:
 
@@ -110,7 +109,7 @@ Preconditions: the guest is on the Cabana page.
 **A case id** needs a connected case tool (for example Qase) and a `## Case tool` section in `project.md`. The setup step can fill that section in:
 
 ```text
-Review case QA-123 with e2e-qa-pilot and implement it if it is ready. Ticket: PROJ-123
+Review case QA-123 with e2e-qa-pilot and implement it if it is ready.
 ```
 
 The first run asks once for any setting it still needs, such as `test_command` and `png_dir`. See [Settings](settings.md). If the case is ready, the assistant implements it in the same turn and opens a pull request. Details are in [mcp.md](../mcp.md#review_case).
