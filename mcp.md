@@ -1,6 +1,6 @@
 # MCP
 
-MCP is the connection between your project and the assistant you already use. `init` sets it up for Cursor and Claude Code, and both use the same four tools: `review_case`, `add_from_steps`, `add_from_design`, and `setup_project`. You ask in plain words. There is no new screen to learn.
+MCP is the connection between your project and the assistant you already use. `init` sets it up for Cursor and Claude Code, and both use the same five tools: `review_case`, `add_from_steps`, `add_from_design`, `fix_failed`, and `setup_project`. You ask in plain words. There is no new screen to learn.
 
 Install steps, settings keys, and the trust statement are in [docs](docs/README.md). This page is the tool contract.
 
@@ -64,13 +64,15 @@ Copy a phrase and change the case id, or paste the case.
 | Review pasted case text | Paste the full case, including a `Title:` line, preconditions, steps, and expected results, and ask to review it. |
 | Do everything for a case id | Implement case `<id>` with e2e-qa-pilot. |
 | Automate a case that has no Figma link | Add the end-to-end test from the steps of case `<id>`, or from the pasted case. |
+| Fix tests that fail in CI | Fix the failed tests in `<run URL>` with e2e-qa-pilot. |
+| Fix one failing spec | Fix the failing spec `<path>` with e2e-qa-pilot. |
 | Automate a case that has a Figma link | Case `<id>` has a Figma link. Compare the screen to the frame and stop if they differ. |
 
 The assistant tells you what it is about to change. For a case id, it updates that same case only after you answer. It does not invent an expected result.
 
 ## Tools
 
-`review_case`, `add_from_steps`, and `add_from_design` take the same input object. `setup_project` takes no input and is described [below](#setup_project). For the three case tools, `required` is `[]`, because the handler enforces the rule below. Send exactly one of `case_id` or `case_text`, as a string with some text in it.
+`review_case`, `add_from_steps`, and `add_from_design` take the same input object. `fix_failed` takes a [failure instead of a case](#fix_failed). `setup_project` takes no input and is described [below](#setup_project). For the three case tools, `required` is `[]`, because the handler enforces the rule below. Send exactly one of `case_id` or `case_text`, as a string with some text in it.
 
 - `case_id`: the id of an existing case in the configured case tool. It needs a connected case tool and the `case_tool`, `fetch_case`, and `update_case` settings. A provider error or a missing case stops the turn. Only an id-based review updates a case.
 - `case_text`: the complete pasted case, including a `Title:` line when the title is known. It needs no case tool and none of those three settings. The server does not fetch or update a case.
@@ -137,6 +139,23 @@ The assistant may run the next command by calling its MCP tool or by reading the
 - Result: one label, `e2e:ready`, `e2e:minor-text-diff`, or a draft `e2e:mismatch`, unless `ask_before_pr` is still waiting for an answer or for explicit authorization
 - The assistant still reads the screen. A narrow minor text difference does not stop the run. `ask_before_pr` stops for a functional mismatch, an unresolved difference, or a failed final-screenshot gate.
 
+### fix_failed
+
+- Spec: [processes/create-e2e/commands/fix-failed/SKILL.md](processes/create-e2e/commands/fix-failed/SKILL.md)
+- Input: exactly one of `run_url` (an http or https URL of a failed CI run) or `spec_path` (one spec in the repository). The errors are the same as for a case. The server does not open the URL and does not check the path
+- Result: one row per root cause, classified as `test-bug`, `ui-change`, `app-bug`, `flake`, or `unclear`. Then one pull request per `test-bug` or `ui-change`, and a report for the rest
+- A person starts it. It does not watch CI, and it applies none of the three `e2e:` labels
+- The assistant asks before it changes an expected result, even when the screen changed on purpose
+
+```json
+{
+  "name": "fix_failed",
+  "arguments": {
+    "run_url": "https://github.com/acme/shop-e2e/actions/runs/123"
+  }
+}
+```
+
 ### setup_project
 
 - Spec: [processes/create-e2e/commands/setup-project/SKILL.md](processes/create-e2e/commands/setup-project/SKILL.md)
@@ -157,7 +176,7 @@ The server reads `.e2e-qa-pilot/settings.md` and returns it verbatim. It does no
 
 ## Without MCP
 
-The skills work alone. `.cursor/skills/` and `.claude/skills/` each hold a stub that points at the files under `.e2e-qa-pilot/processes/create-e2e/commands/`. If you delete the MCP entry, the four skills can still be followed from those files. You can also copy those Markdown files by hand. Nothing here is hidden, so read every line before you give an assistant access to anything.
+The skills work alone. `.cursor/skills/` and `.claude/skills/` each hold a stub that points at the files under `.e2e-qa-pilot/processes/create-e2e/commands/`. If you delete the MCP entry, the five skills can still be followed from those files. You can also copy those Markdown files by hand. Nothing here is hidden, so read every line before you give an assistant access to anything.
 
 The MCP tools and the stubs do not always give the same instructions. A tool returns the files bundled with the installed package. A stub points at the copy in your project. They match only when both come from the same package version, and an edit to the project copy does not change what a tool returns.
 

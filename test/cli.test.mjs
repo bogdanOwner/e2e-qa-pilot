@@ -25,7 +25,7 @@ test('init defaults to the current folder and installs both editors', () => {
   const dir = tempProject();
   runInit([], { cwd: dir, ...quiet });
   for (const editor of ['.cursor', '.claude']) {
-    for (const name of ['review-case', 'add-from-steps', 'add-from-design', 'setup-project']) {
+    for (const name of ['review-case', 'add-from-steps', 'add-from-design', 'fix-failed', 'setup-project']) {
       assert.ok(fs.existsSync(path.join(dir, editor, 'skills', name, 'SKILL.md')));
     }
   }
@@ -195,9 +195,9 @@ async function stopChild(child) {
   });
 }
 
-const ALL_TOOLS = ['review_case', 'add_from_steps', 'add_from_design', 'setup_project'];
+const ALL_TOOLS = ['review_case', 'add_from_steps', 'add_from_design', 'fix_failed', 'setup_project'];
 
-test('mcp lists four tools and returns instructions', async (t) => {
+test('mcp lists every tool and returns instructions', async (t) => {
   const dir = tempProject();
   let child;
   t.after(async () => {
@@ -284,6 +284,10 @@ test('tools/list schema keeps case_id optional for protocol 2025-03-26', () => {
     assert.equal(tool.inputSchema.additionalProperties, false);
     if (tool.name === 'setup_project') {
       assert.deepEqual(tool.inputSchema.properties, {});
+      continue;
+    }
+    if (tool.name === 'fix_failed') {
+      assert.deepEqual(Object.keys(tool.inputSchema.properties), ['run_url', 'spec_path']);
       continue;
     }
     assert.equal(tool.inputSchema.properties.case_id.type, 'string');
@@ -643,6 +647,39 @@ test('case tools return the project file, and say when it is missing', () => {
     const text = instructionText(callTool(dir, tool, { case_text: 'Title: Sign in\n' }));
     assert.match(text, /Branch: `DEV_\{ticket_id\}\[_\{case_id\}\]_\{title_slug\}`/, tool);
   }
+});
+
+test('fix_failed takes exactly one of run_url or spec_path', () => {
+  const dir = tempProject();
+  const url = 'https://github.com/acme/shop-e2e/actions/runs/123';
+  const fromRun = instructionText(callTool(dir, 'fix_failed', { run_url: ` ${url} ` }));
+  assert.match(fromRun, /Input mode: run_url/);
+  assert.ok(fromRun.includes(`CI run: ${url}\n`));
+  assert.match(fromRun, /# Fix failed tests/);
+  assert.match(fromRun, /## Shared: workflow\.md/);
+  assert.doesNotMatch(fromRun, /## Shared: ready-rules\.md/);
+
+  const fromSpec = instructionText(callTool(dir, 'fix_failed', { spec_path: 'tests/login.spec.ts', run_url: '' }));
+  assert.match(fromSpec, /Input mode: spec_path/);
+  assert.match(fromSpec, /Spec: tests\/login\.spec\.ts/);
+
+  for (const [args, message] of [
+    [undefined, /Provide run_url or spec_path/],
+    [{}, /Provide run_url or spec_path/],
+    [{ run_url: ' ' }, /Provide run_url or spec_path/],
+    [{ run_url: url, spec_path: 'a.spec.ts' }, /not both/],
+    [{ run_url: 'run 123' }, /http or https URL/],
+    [{ run_url: 'file:///etc/hosts' }, /http or https URL/],
+    [{ spec_path: 7 }, /must be a string/],
+    [{ case_id: 'QA-1' }, /Unknown input: case_id/],
+    [[], /must be an object/],
+  ]) {
+    const outcome = callTool(dir, 'fix_failed', args);
+    assert.equal(outcome.result.isError, true, JSON.stringify(args));
+    assert.match(outcome.result.content[0].text, message);
+  }
+  const wrongTool = callTool(dir, 'review_case', { run_url: url });
+  assert.match(wrongTool.result.content[0].text, /Unknown input: run_url/);
 });
 
 test('setup_project takes no input and returns the setup instructions', () => {

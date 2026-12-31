@@ -102,7 +102,7 @@ test('docs: the tool names in the docs match the catalog the server publishes', 
 
   for (const [name, text] of [['README.md', readme], ['mcp.md', mcpDoc]]) {
     for (const tool of tools) assert.ok(text.includes(`\`${tool}\``), `${name} does not mention ${tool}`);
-    const mentioned = new Set(stripFences(text).match(/\b(?:review|add_from)_[a-z_]+\b/g) ?? []);
+    const mentioned = new Set(stripFences(text).match(/\b(?:review|add_from|fix)_[a-z_]+\b/g) ?? []);
     for (const word of mentioned) assert.ok(tools.has(word), `${name} mentions unknown tool ${word}`);
   }
 });
@@ -116,7 +116,7 @@ test('docs: the input contract is stated, and the example calls follow it', () =
     .map((block) => JSON.parse(block))
     .filter((block) => block.name && block.arguments);
   const outcomes = calls.map((call) => {
-    const filled = ['case_id', 'case_text'].filter((key) => String(call.arguments[key] ?? '').trim());
+    const filled = ['case_id', 'case_text', 'run_url', 'spec_path'].filter((key) => String(call.arguments[key] ?? '').trim());
     const outcome = callTool(call.arguments, call.name);
     // The rule under test: exactly one filled field returns instructions, anything else is a tool error.
     assert.equal(Boolean(outcome.result.isError), filled.length !== 1, JSON.stringify(call));
@@ -442,10 +442,36 @@ test('docs: the example branch pattern in the project doc resolves as the doc sa
   assert.ok(doc.includes(withId) && doc.includes(without));
 });
 
-test('docs: no document still says three tools or three skills', () => {
+test('docs: fix-failed looks for the cause first and protects the expected result', () => {
+  // Reads Markdown. It does not prove an assistant follows the instructions.
+  const skill = fs.readFileSync(
+    path.join(kitRoot, 'processes', 'create-e2e', 'commands', 'fix-failed', 'SKILL.md'),
+    'utf8',
+  );
+  const order = ['Failed API calls', 'Expired test data', 'Feature flags', 'Frontend changes'].map((name) =>
+    skill.indexOf(`**${name}.**`),
+  );
+  assert.ok(order.every((at) => at > 0), 'a check is missing');
+  assert.deepEqual(order, [...order].sort((a, b) => a - b), 'the checks are out of order');
+  for (const name of ['test-bug', 'ui-change', 'app-bug', 'flake', 'unclear']) {
+    assert.ok(skill.includes(`| \`${name}\` |`), `no row for ${name}`);
+    assert.ok(mcpDoc.includes(`\`${name}\``), `mcp.md does not name ${name}`);
+  }
+  assert.match(skill, /Group by cause, not by error text/);
+  assert.match(skill, /Never edit an expected result just to get a green run/);
+  assert.match(skill, /Ask the person before you change it/);
+  assert.match(skill, /Never change a feature flag, another repository, or the app/);
+  assert.match(skill, /A person starts this command/);
+  // Found in a trial on a real red run: these gaps hid a cause.
+  assert.match(skill, /`on` does not answer this/);
+  assert.match(skill, /One test can have two causes/);
+  assert.match(skill, /does not stop this command/);
+});
+
+test('docs: no document still says three or four tools or skills', () => {
   for (const file of markdownFiles) {
     const text = stripFences(fs.readFileSync(file, 'utf8'));
-    assert.doesNotMatch(text, /\bthree (?:tools|skills|commands)\b/i, path.relative(kitRoot, file));
+    assert.doesNotMatch(text, /\b(?:three|four) (?:tools|skills|commands)\b/i, path.relative(kitRoot, file));
   }
 });
 

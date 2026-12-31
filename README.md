@@ -106,9 +106,18 @@ Review case <CASE-ID> with e2e-qa-pilot and implement it if it is ready.
 - If your project requires a ticket for the branch name, the run asks you for it once.
 - No case tool? Paste the steps instead, as in [Send a case](docs/install.md#send-a-case).
 
+**When a test breaks**, send the failed run:
+
+```text
+Fix the failed tests in <CI-RUN-URL> with e2e-qa-pilot.
+```
+
+- The agent finds the root cause first: a failed API call, expired test data, a feature flag, or a frontend change.
+- It fixes the test only when the test is wrong or the screen changed on purpose. An app bug is reported to you instead.
+
 👉 **[Install guide](docs/install.md#quick-start)**: step-by-step setup and configuration
 
-The MCP server has four tools: `review_case`, `add_from_steps`, `add_from_design`, and `setup_project`. See [mcp.md](mcp.md).
+The MCP server has five tools: `review_case`, `add_from_steps`, `add_from_design`, `fix_failed`, and `setup_project`. See [mcp.md](mcp.md).
 
 ## Community
 

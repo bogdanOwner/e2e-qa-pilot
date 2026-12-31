@@ -6,7 +6,7 @@ Start with Install. The other pages are reference.
 - [Install](install.md): add e2e-qa-pilot to your own project, step by step or with a setup prompt for your agent. Also the files `init` writes, `upgrade`, and how to send a case.
 - [Project file](project.md): optional details about your repository (ticket, branch, case tool, Figma, feature flags, other repositories). The setup assistant fills it in for you.
 - [Settings](settings.md): settings keys, pull request labels and their colors, and required inputs.
-- [MCP](../mcp.md): the four tools, the input contract, and known limitations.
+- [MCP](../mcp.md): the five tools, the input contract, and known limitations.
 - [Scope and trust](scope-and-trust.md): what the package does, what it does not do, and what the tests check.
 - [Create e2e](../processes/create-e2e/README.md): the workflow the tools ask the assistant to follow.
 - [AutoFix nightly](../processes/autofix-nightly/README.md): planned, not implemented.
