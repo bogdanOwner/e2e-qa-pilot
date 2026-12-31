@@ -4,7 +4,7 @@
 
 This directory records an intended future process: explaining a red nightly run and proposing one fix for a human to review. There are no commands, tools, or install step for it. No delivery date is committed, and nothing here is a roadmap commitment.
 
-Create e2e does not call it.
+Create e2e does not call it. [check-regression](../create-e2e/commands/check-regression/SKILL.md) is a separate command that a person starts for one failed run. It does not watch a nightly run.
 
 ## Planned flow
 

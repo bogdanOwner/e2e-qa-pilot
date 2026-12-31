@@ -1,6 +1,6 @@
 # Create e2e
 
-Author end-to-end coverage from one case. A case id or pasted case text, plus `.e2e-qa-pilot/settings.md` and `.e2e-qa-pilot/project.md`, are the inputs. [review-case](commands/review-case/SKILL.md) is the only router. A case tool is required only for a case id.
+Author end-to-end coverage from one case. A case id or pasted case text, plus `.e2e-qa-pilot/settings.md` and `.e2e-qa-pilot/project.md`, are the inputs. [review-case](commands/review-case/SKILL.md) is the only router for a case. A case tool is required only for a case id.
 
 ```mermaid
 flowchart TD
@@ -36,6 +36,7 @@ flowchart TD
 | [review-case](commands/review-case/SKILL.md) | First. Ready checks, one question per hole, update that same case when it came from an id, then route |
 | [add-from-design](commands/add-from-design/SKILL.md) | The case has a `figma.com` URL and `figma: on` |
 | [add-from-steps](commands/add-from-steps/SKILL.md) | No Figma URL, or `figma: off` |
+| [check-regression](commands/check-regression/SKILL.md) | An existing test fails. Starts from a CI run URL or a spec path and reports a verdict with proof: is it a real regression or not. Updates a test only after a yes. Takes no case |
 | [setup-project](commands/setup-project/SKILL.md) | Once per project, and when its setup changes. Fills in `.e2e-qa-pilot/project.md`. Takes no case |
 
 Shared rules: [ready-rules.md](commands/shared/ready-rules.md), [pr-evidence.md](commands/shared/pr-evidence.md), [project-config.md](commands/shared/project-config.md) (how `.e2e-qa-pilot/project.md` is read), and [workflow.md](commands/shared/workflow.md) (case title, duplicate check, branch name, git steps, where files live).

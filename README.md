@@ -106,9 +106,19 @@ Review case <CASE-ID> with e2e-qa-pilot and implement it if it is ready.
 - If your project requires a ticket for the branch name, the run asks you for it once.
 - No case tool? Paste the steps instead, as in [Send a case](docs/install.md#send-a-case).
 
+**When a test breaks**, send the failed run:
+
+```text
+Check <CI-RUN-URL> for regressions with e2e-qa-pilot.
+```
+
+- You get a short verdict with its proof: **regression**, **intended change**, **test problem**, **flaky**, **environment**, or **unclear**. See the [example messages](processes/create-e2e/commands/check-regression/message.md#examples).
+- Nothing is changed. A regression is reported, never hidden by a changed test.
+- When the test is wrong, or the app changed on purpose, it offers to update the test and waits for your yes.
+
 👉 **[Install guide](docs/install.md#quick-start)**: step-by-step setup and configuration
 
-The MCP server has four tools: `review_case`, `add_from_steps`, `add_from_design`, and `setup_project`. See [mcp.md](mcp.md).
+The MCP server has five tools: `review_case`, `add_from_steps`, `add_from_design`, `check_regression`, and `setup_project`. See [mcp.md](mcp.md).
 
 ## Community
 

@@ -32,6 +32,25 @@ export const CASE_INPUT_SCHEMA = {
   additionalProperties: false,
 };
 
+// check_regression starts from a failure, not from a case. The same rule applies: exactly one field.
+export const FAILURE_INPUT_SCHEMA = {
+  type: 'object',
+  properties: {
+    run_url: {
+      type: 'string',
+      description:
+        'http or https URL of a failed CI run, such as a GitHub Actions run. The server does not open it. Mutually exclusive with spec_path.',
+    },
+    spec_path: {
+      type: 'string',
+      description:
+        'Path of one failing spec in this repository, such as tests/login.spec.ts. Mutually exclusive with run_url.',
+    },
+  },
+  required: [],
+  additionalProperties: false,
+};
+
 // setup_project takes no case. It only helps the human fill .e2e-qa-pilot/project.md.
 export const NO_INPUT_SCHEMA = {
   type: 'object',
@@ -58,6 +77,13 @@ export const CATALOG = [
     tool: 'add_from_design',
     description:
       'Write the Playwright spec for a reviewed case supplied as case_id or case_text that has a figma.com URL and figma: on. Compares each milestone with its frame. A narrow minor text difference is documented as e2e:minor-text-diff. Other differences follow pr_mode and can be a draft e2e:mismatch. Returns the instructions to follow.',
+  },
+  {
+    command: 'check-regression',
+    tool: 'check_regression',
+    input: 'failure',
+    description:
+      'Decide why existing Playwright tests fail, from a CI run URL (run_url) or one spec (spec_path): is it a real regression in the app or not? Compares all CI attempts, confirms locally, then checks the environment, failed API calls, test data, feature flags and experiments, frontend changes, and whether a ticket or design asked for the change. Gives each cause one verdict with proof: regression, intended-change, test-problem, flaky, environment, or unclear. Changes nothing. Offers a test update only for intended-change or test-problem, after a yes. Takes no case. Returns the instructions to follow.',
   },
   {
     command: 'setup-project',
