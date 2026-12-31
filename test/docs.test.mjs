@@ -442,30 +442,53 @@ test('docs: the example branch pattern in the project doc resolves as the doc sa
   assert.ok(doc.includes(withId) && doc.includes(without));
 });
 
-test('docs: fix-failed looks for the cause first and protects the expected result', () => {
+test('docs: check-regression asks for proof, reports first, and protects the expected result', () => {
   // Reads Markdown. It does not prove an assistant follows the instructions.
-  const skill = fs.readFileSync(
-    path.join(kitRoot, 'processes', 'create-e2e', 'commands', 'fix-failed', 'SKILL.md'),
-    'utf8',
-  );
-  const order = ['Failed API calls', 'Expired test data', 'Feature flags', 'Frontend changes'].map((name) =>
-    skill.indexOf(`**${name}.**`),
+  const folder = path.join(kitRoot, 'processes', 'create-e2e', 'commands', 'check-regression');
+  const skill = fs.readFileSync(path.join(folder, 'SKILL.md'), 'utf8');
+  const message = fs.readFileSync(path.join(folder, 'message.md'), 'utf8');
+
+  const order = ['Environment', 'Failed API calls', 'Test data', 'Feature flags', 'Frontend changes', 'Was it intended?'].map(
+    (name) => skill.search(new RegExp(`\\*\\*${name.replace('?', '\\?')}\\.?\\*\\*`)),
   );
   assert.ok(order.every((at) => at > 0), 'a check is missing');
   assert.deepEqual(order, [...order].sort((a, b) => a - b), 'the checks are out of order');
-  for (const name of ['test-bug', 'ui-change', 'app-bug', 'flake', 'unclear']) {
-    assert.ok(skill.includes(`| \`${name}\` |`), `no row for ${name}`);
+
+  for (const name of ['regression', 'intended-change', 'test-problem', 'flaky', 'environment', 'unclear']) {
+    const row = skill.split('\n').find((line) => line.startsWith(`| \`${name}\` |`));
+    assert.ok(row, `no row for ${name}`);
+    const [, , proof, action] = row.split('|').map((cell) => cell.trim());
+    assert.ok(proof && action, `${name} needs a proof and an action`);
     assert.ok(mcpDoc.includes(`\`${name}\``), `mcp.md does not name ${name}`);
+
+    const label = name.toUpperCase().replace('-', ' ');
+    const example = message.split('```text\n').find((block) => block.startsWith(`${label}: `))?.split('```')[0];
+    assert.ok(example, `no example message for ${name}`);
+    for (const field of [/^Tests: /m, /^Proof: /m, /^Not (?:an? )?[a-z ]+: /m, /^(?:Likely cause|Cause): /m, /^Next: /m]) {
+      assert.match(example, field, name);
+    }
   }
-  assert.match(skill, /Group by cause, not by error text/);
+
+  // The verdict comes before any edit, and a regression never leads to one.
+  assert.match(skill, /Steps 1 to 5 are read only/);
+  assert.match(skill, /Never offer a test change for a `regression`/);
+  assert.ok(skill.indexOf('## 4. Choose the verdict') < skill.indexOf('## 6. Update the test, only after a yes'));
+  assert.match(skill, /A verdict without its proof is `unclear`/);
+  assert.match(skill, /A commit is not proof that a change was intended/);
+  assert.match(skill, /A passed rerun is not proof that a test is flaky/);
   assert.match(skill, /Never edit an expected result just to get a green run/);
-  assert.match(skill, /Ask the person before you change it/);
+  assert.match(skill, /Never skip a failing test/);
   assert.match(skill, /Never change a feature flag, another repository, or the app/);
   assert.match(skill, /A person starts this command/);
   // Found in a trial on a real red run: these gaps hid a cause.
   assert.match(skill, /`on` does not answer this/);
   assert.match(skill, /One test can have two causes/);
   assert.match(skill, /does not stop this command/);
+  // Found in blind trials: agents did not know whether these were allowed.
+  assert.match(skill, /\*\*Test your explanation\.\*\*/);
+  assert.match(skill, /asks for the new behavior wins over an older case or page doc/);
+  assert.match(skill, /A slow answer with status 200 shows only here/);
+  assert.match(skill, /a field becomes required, the docs call it optional, and no ticket mentions it/);
 });
 
 test('docs: no document still says three or four tools or skills', () => {

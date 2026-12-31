@@ -109,15 +109,16 @@ Review case <CASE-ID> with e2e-qa-pilot and implement it if it is ready.
 **When a test breaks**, send the failed run:
 
 ```text
-Fix the failed tests in <CI-RUN-URL> with e2e-qa-pilot.
+Check <CI-RUN-URL> for regressions with e2e-qa-pilot.
 ```
 
-- The agent finds the root cause first: a failed API call, expired test data, a feature flag, or a frontend change.
-- It fixes the test only when the test is wrong or the screen changed on purpose. An app bug is reported to you instead.
+- You get a short verdict with its proof: **regression**, **intended change**, **test problem**, **flaky**, **environment**, or **unclear**. See the [example messages](processes/create-e2e/commands/check-regression/message.md#examples).
+- Nothing is changed. A regression is reported, never hidden by a changed test.
+- When the test is wrong, or the app changed on purpose, it offers to update the test and waits for your yes.
 
 👉 **[Install guide](docs/install.md#quick-start)**: step-by-step setup and configuration
 
-The MCP server has five tools: `review_case`, `add_from_steps`, `add_from_design`, `fix_failed`, and `setup_project`. See [mcp.md](mcp.md).
+The MCP server has five tools: `review_case`, `add_from_steps`, `add_from_design`, `check_regression`, and `setup_project`. See [mcp.md](mcp.md).
 
 ## Community
 

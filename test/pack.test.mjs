@@ -282,7 +282,7 @@ test('packed tarball installs offline and serves init and mcp', async (t) => {
   assert.equal(byId[1].result.serverInfo.name, 'e2e-qa-pilot');
   assert.deepEqual(
     byId[2].result.tools.map((tool) => tool.name),
-    ['review_case', 'add_from_steps', 'add_from_design', 'fix_failed', 'setup_project'],
+    ['review_case', 'add_from_steps', 'add_from_design', 'check_regression', 'setup_project'],
   );
   for (const tool of byId[2].result.tools) {
     assert.deepEqual(tool.inputSchema.required, []);

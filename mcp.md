@@ -1,6 +1,6 @@
 # MCP
 
-MCP is the connection between your project and the assistant you already use. `init` sets it up for Cursor and Claude Code, and both use the same five tools: `review_case`, `add_from_steps`, `add_from_design`, `fix_failed`, and `setup_project`. You ask in plain words. There is no new screen to learn.
+MCP is the connection between your project and the assistant you already use. `init` sets it up for Cursor and Claude Code, and both use the same five tools: `review_case`, `add_from_steps`, `add_from_design`, `check_regression`, and `setup_project`. You ask in plain words. There is no new screen to learn.
 
 Install steps, settings keys, and the trust statement are in [docs](docs/README.md). This page is the tool contract.
 
@@ -64,15 +64,15 @@ Copy a phrase and change the case id, or paste the case.
 | Review pasted case text | Paste the full case, including a `Title:` line, preconditions, steps, and expected results, and ask to review it. |
 | Do everything for a case id | Implement case `<id>` with e2e-qa-pilot. |
 | Automate a case that has no Figma link | Add the end-to-end test from the steps of case `<id>`, or from the pasted case. |
-| Fix tests that fail in CI | Fix the failed tests in `<run URL>` with e2e-qa-pilot. |
-| Fix one failing spec | Fix the failing spec `<path>` with e2e-qa-pilot. |
+| Find out if a red CI run is a real bug | Check `<run URL>` for regressions with e2e-qa-pilot. |
+| Find out why one spec fails | Check the spec `<path>` for a regression with e2e-qa-pilot. |
 | Automate a case that has a Figma link | Case `<id>` has a Figma link. Compare the screen to the frame and stop if they differ. |
 
 The assistant tells you what it is about to change. For a case id, it updates that same case only after you answer. It does not invent an expected result.
 
 ## Tools
 
-`review_case`, `add_from_steps`, and `add_from_design` take the same input object. `fix_failed` takes a [failure instead of a case](#fix_failed). `setup_project` takes no input and is described [below](#setup_project). For the three case tools, `required` is `[]`, because the handler enforces the rule below. Send exactly one of `case_id` or `case_text`, as a string with some text in it.
+`review_case`, `add_from_steps`, and `add_from_design` take the same input object. `check_regression` takes a [failure instead of a case](#check_regression). `setup_project` takes no input and is described [below](#setup_project). For the three case tools, `required` is `[]`, because the handler enforces the rule below. Send exactly one of `case_id` or `case_text`, as a string with some text in it.
 
 - `case_id`: the id of an existing case in the configured case tool. It needs a connected case tool and the `case_tool`, `fetch_case`, and `update_case` settings. A provider error or a missing case stops the turn. Only an id-based review updates a case.
 - `case_text`: the complete pasted case, including a `Title:` line when the title is known. It needs no case tool and none of those three settings. The server does not fetch or update a case.
@@ -139,22 +139,33 @@ The assistant may run the next command by calling its MCP tool or by reading the
 - Result: one label, `e2e:ready`, `e2e:minor-text-diff`, or a draft `e2e:mismatch`, unless `ask_before_pr` is still waiting for an answer or for explicit authorization
 - The assistant still reads the screen. A narrow minor text difference does not stop the run. `ask_before_pr` stops for a functional mismatch, an unresolved difference, or a failed final-screenshot gate.
 
-### fix_failed
+### check_regression
 
-- Spec: [processes/create-e2e/commands/fix-failed/SKILL.md](processes/create-e2e/commands/fix-failed/SKILL.md)
+- Spec: [processes/create-e2e/commands/check-regression/SKILL.md](processes/create-e2e/commands/check-regression/SKILL.md)
 - Input: exactly one of `run_url` (an http or https URL of a failed CI run) or `spec_path` (one spec in the repository). The errors are the same as for a case. The server does not open the URL and does not check the path
-- Result: one row per root cause, classified as `test-bug`, `ui-change`, `app-bug`, `flake`, or `unclear`. Then one pull request per `test-bug` or `ui-change`, and a report for the rest
+- Result: one short message per cause, with one verdict and its proof: `regression`, `intended-change`, `test-problem`, `flaky`, `environment`, or `unclear`. The format and one example of each are in [message.md](processes/create-e2e/commands/check-regression/message.md)
+- It stops at the verdict and changes nothing. After a yes, it opens one pull request per `intended-change` or `test-problem`. It never offers a test change for a `regression`
+- CI attempts count. One local run confirms them, or two when CI has only one attempt
 - A person starts it. It does not watch CI, and it applies none of the three `e2e:` labels
-- The assistant asks before it changes an expected result, even when the screen changed on purpose
 
 ```json
 {
-  "name": "fix_failed",
+  "name": "check_regression",
   "arguments": {
     "run_url": "https://github.com/acme/shop-e2e/actions/runs/123"
   }
 }
 ```
+
+#### How this works with Playwright's tools
+
+Playwright's tools show what happened. `check_regression` compares that with the case, the frontend commits, the tickets, and the flags, and decides what it means.
+
+| Playwright tool | Role |
+|-----------------|------|
+| `npx playwright trace` | Main source. Reads the failed step, the API calls, and the page from the trace of a past run. Older Playwright versions do not have it, and then the assistant reads the report and the log |
+| Playwright MCP | Optional. Shows the app as it is now. It cannot show a past CI run |
+| Playwright healer agent | Not used. Its goal is a passing test, and it may change an expected value or skip the test. That can hide a regression |
 
 ### setup_project
 

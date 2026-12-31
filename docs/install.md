@@ -127,7 +127,7 @@ You do not need this to get started.
 | `.e2e-qa-pilot/settings.md` | The keys every project shares: test command, PNG folder, `pr_mode`, PR labels, and an optional case tool. Created once, never overwritten |
 | `.e2e-qa-pilot/project.md` | What is specific to your repository: ticket, branch and commit format, case tool, Figma, feature flags, context repositories, test layout. Created once, never overwritten. See [Project file](project.md) |
 | `.e2e-qa-pilot/processes/create-e2e/` | The five commands, the shared rules, and a short README, as plain Markdown |
-| `.cursor/skills/<name>/SKILL.md` | Cursor skills (`review-case`, `add-from-steps`, `add-from-design`, `fix-failed`, `setup-project`). Each is a short stub that points at the commands above |
+| `.cursor/skills/<name>/SKILL.md` | Cursor skills (`review-case`, `add-from-steps`, `add-from-design`, `check-regression`, `setup-project`). Each is a short stub that points at the commands above |
 | `.claude/skills/<name>/SKILL.md` | The same skills for Claude Code |
 | `.cursor/rules/e2e-qa-pilot.mdc` | Cursor only. An always-applied rule that tells the assistant to read both project files first |
 | `CLAUDE.md` | Claude Code only. A block between `<!-- e2e-qa-pilot:begin -->` and `<!-- e2e-qa-pilot:end -->` with the same instruction. The rest of the file is never touched |
@@ -192,7 +192,7 @@ The skills also work without the MCP entry. See [Without MCP](../mcp.md#without-
 
 ## How a run ends
 
-`init` copies Markdown commands and editor stubs into a project. `mcp` serves five tools over stdio: `review_case`, `add_from_steps`, `add_from_design`, `fix_failed`, and `setup_project`. Each tool returns instruction text, your settings file, and your project file. The flowchart is the workflow those instructions ask the assistant to follow. The server does not read or enforce `pr_mode`, and it does not choose a label. The same diagram is in [Create e2e](../processes/create-e2e/README.md). Tool contracts are in [mcp.md](../mcp.md).
+`init` copies Markdown commands and editor stubs into a project. `mcp` serves five tools over stdio: `review_case`, `add_from_steps`, `add_from_design`, `check_regression`, and `setup_project`. Each tool returns instruction text, your settings file, and your project file. The flowchart is the workflow those instructions ask the assistant to follow. The server does not read or enforce `pr_mode`, and it does not choose a label. The same diagram is in [Create e2e](../processes/create-e2e/README.md). Tool contracts are in [mcp.md](../mcp.md).
 
 ```mermaid
 flowchart TD

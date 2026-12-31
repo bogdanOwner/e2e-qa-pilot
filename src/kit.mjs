@@ -32,7 +32,7 @@ export const CASE_INPUT_SCHEMA = {
   additionalProperties: false,
 };
 
-// fix_failed starts from a failure, not from a case. The same rule applies: exactly one field.
+// check_regression starts from a failure, not from a case. The same rule applies: exactly one field.
 export const FAILURE_INPUT_SCHEMA = {
   type: 'object',
   properties: {
@@ -79,11 +79,11 @@ export const CATALOG = [
       'Write the Playwright spec for a reviewed case supplied as case_id or case_text that has a figma.com URL and figma: on. Compares each milestone with its frame. A narrow minor text difference is documented as e2e:minor-text-diff. Other differences follow pr_mode and can be a draft e2e:mismatch. Returns the instructions to follow.',
   },
   {
-    command: 'fix-failed',
-    tool: 'fix_failed',
+    command: 'check-regression',
+    tool: 'check_regression',
     input: 'failure',
     description:
-      'Find out why existing Playwright tests fail and propose the fix, from a CI run URL (run_url) or one spec (spec_path). Groups failures by root cause, reads failed API calls before touching a locator, then checks expired test data, feature flags and experiments, and frontend changes. Classifies each cause as test-bug, ui-change, app-bug, flake, or unclear. Never edits an expected result just to get a green run. Takes no case. Returns the instructions to follow.',
+      'Decide why existing Playwright tests fail, from a CI run URL (run_url) or one spec (spec_path): is it a real regression in the app or not? Compares all CI attempts, confirms locally, then checks the environment, failed API calls, test data, feature flags and experiments, frontend changes, and whether a ticket or design asked for the change. Gives each cause one verdict with proof: regression, intended-change, test-problem, flaky, environment, or unclear. Changes nothing. Offers a test update only for intended-change or test-problem, after a yes. Takes no case. Returns the instructions to follow.',
   },
   {
     command: 'setup-project',

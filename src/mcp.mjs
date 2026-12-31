@@ -110,7 +110,8 @@ function sourceBlock(source) {
       '',
       `Spec: ${source.value}`,
       '',
-      'Run this spec once with test_command from settings, retries off, and start from that failure.',
+      'Run this spec twice with test_command from settings, retries off. Those two runs are the attempts.',
+      'If both runs pass, report that and stop.',
       'If the file does not exist, stop and report that.',
     ].join('\n');
   }
@@ -150,7 +151,7 @@ const CASE_INTRO = [
 const FAILURE_INTRO = [
   'No case is needed. You do the work yourself with the tools you already have (Playwright, gh, and any',
   'MCP server or CLI that .e2e-qa-pilot/project.md names).',
-  'This server fetched nothing. Find the cause before you edit, read every screenshot yourself,',
+  'This server fetched nothing. Give a verdict with proof and change no file before the person says yes,',
   'and never paste a secret into the chat.',
 ];
 
@@ -170,6 +171,10 @@ export function buildToolText(toolName, source, projectDir) {
     ['Settings (.e2e-qa-pilot/settings.md)', settings],
     ['Project file (.e2e-qa-pilot/project.md)', project],
     ['Instructions', read(path.join(commandsDir, tool.command, 'SKILL.md'))],
+    // message.md is the format and the examples of the verdict message.
+    ...(tool.input === 'failure'
+      ? [['Message format: message.md', read(path.join(commandsDir, tool.command, 'message.md'))]]
+      : []),
     ['Shared: project-config.md', shared('project-config.md')],
   ];
   if (setup) {
@@ -179,11 +184,11 @@ export function buildToolText(toolName, source, projectDir) {
       sections.push([`Example project file: ${name}`, read(path.join(examples, name))]);
     }
   }
-  if (!setup) {
+  // A verdict needs none of these. After a yes, the instructions name the files to read.
+  if (tool.input === 'case') {
     sections.push(
       ['Shared: workflow.md', shared('workflow.md')],
-      // ready-rules.md judges a case, so a failed test does not need it.
-      ...(tool.input === 'case' ? [['Shared: ready-rules.md', shared('ready-rules.md')]] : []),
+      ['Shared: ready-rules.md', shared('ready-rules.md')],
       ['Shared: pr-evidence.md', shared('pr-evidence.md')],
     );
   }

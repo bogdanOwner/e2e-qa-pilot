@@ -64,7 +64,7 @@ When reviewing a case (and before writing its description), find the flags the f
 1. Take flag keys from the case text, from the context repository (search for the flag helper the code uses), and from the linked frontend pull request.
 2. Read each flag's state in the environment this section names, with the tool it names.
 3. Add one line per flag to the case preconditions: `Feature flag: <key> = on|off (<environment>)`. A case that came from an id is updated through the normal update step. A pasted case shows the added line in the step diff.
-4. If a flag the case needs is off in that environment, or its state cannot be read, say so and stop. Do not write a spec. This is the person's decision.
+4. If a flag the case needs is off in that environment, or its state cannot be read, say so and stop. Do not write a spec. This is the person's decision. [check-regression](../check-regression/SKILL.md) is different: it notes the flag and continues.
 
 No section means no flag check. Do not look for flags.
 
